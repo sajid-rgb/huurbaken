@@ -290,7 +290,7 @@ const en: typeof nlDict = {
     privacy: 'We never share your details with third parties, not even with any tenants.',
     success: 'Your request is in.',
     successRef: 'Reference number',
-    successText: 'A buyer from Huurbaken GmbH will call you within 24 hours at your preferred time. We have also sent an email confirmation.',
+    successText: 'A buyer from Huurbaken GmbH will call you within 24 hours at your preferred time.',
     newRequest: 'Submit another property',
     backHome: 'Return to website',
     errors: {
@@ -312,7 +312,7 @@ const en: typeof nlDict = {
   thanks: {
     eyebrow: 'Request received',
     title: 'Thank you, {name}.',
-    text: 'Your request is in. A buyer from Huurbaken GmbH will call within 24 hours. We have also sent an email confirmation.',
+    text: 'Your request is in. A buyer from Huurbaken GmbH will call within 24 hours.',
     nextTitle: 'What happens next',
     next: [
       { t: 'Within 24 hours', d: 'A specialist calls you for a brief introduction.' },

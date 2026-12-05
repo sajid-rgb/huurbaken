@@ -5,7 +5,6 @@ import { leadSchema, type LeadPayload } from '@/lib/leadSchema';
 import type { LeadRecord } from '@/lib/leadsData';
 import { parseEuroAmount } from '@/lib/money';
 import { ipHash, isSameOrigin, json, log } from '@/lib/server/http';
-import { notifyNewLead } from '@/lib/server/notify';
 import { hit } from '@/lib/server/rateLimit';
 
 const MAX_BODY = 10_000;
@@ -86,12 +85,6 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     log('error', reqId, 'store failed', { err: String(e) });
     return json(500, { ok: false, error: 'server' }, reqId);
-  }
-
-  try {
-    await notifyNewLead(lead);
-  } catch (e) {
-    log('error', reqId, 'notify failed', { leadId: lead.id, err: String(e) });
   }
 
   return json(201, { ok: true, id: lead.id }, reqId);

@@ -288,7 +288,7 @@ const nl = {
     privacy: 'We delen uw gegevens nooit met derden, ook niet met eventuele huurders.',
     success: 'Uw aanvraag is binnen.',
     successRef: 'Referentienummer',
-    successText: 'Een aankoper van Huurbaken GmbH belt u binnen 24 uur op het gekozen tijdstip. We hebben ook een bevestiging per e-mail gestuurd.',
+    successText: 'Een aankoper van Huurbaken GmbH belt u binnen 24 uur op het gekozen tijdstip.',
     newRequest: 'Nog een pand aanmelden',
     backHome: 'Terug naar de website',
     errors: {
@@ -310,7 +310,7 @@ const nl = {
   thanks: {
     eyebrow: 'Aanvraag ontvangen',
     title: 'Dank u, {name}.',
-    text: 'Uw aanvraag is binnen. Een aankoper van Huurbaken GmbH belt u binnen 24 uur. U ontvangt ook een bevestiging per e-mail.',
+    text: 'Uw aanvraag is binnen. Een aankoper van Huurbaken GmbH belt u binnen 24 uur.',
     nextTitle: 'Zo gaat het verder',
     next: [
       { t: 'Binnen 24 uur', d: 'Een specialist belt u voor een korte kennismaking.' },

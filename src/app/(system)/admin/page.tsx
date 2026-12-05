@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Logo, SectionLoader } from '@/components/Art';
 import { siteHeader } from '@/components/Layout';
@@ -28,6 +28,10 @@ export default function AdminPage() {
   }, []);
 
   const admin = useLeadsAdmin();
+  // Lead whose details are open as a sheet on tablet/phone. Tied to an id, so the sheet closes
+  // instead of silently switching leads when a filter, page change or delete replaces the selection.
+  const [sheetLeadId, setSheetLeadId] = useState<string | null>(null);
+  const closeSheet = useCallback(() => setSheetLeadId(null), []);
 
   if (!admin.authChecked) {
     return (
@@ -78,7 +82,10 @@ export default function AdminPage() {
               leads={admin.leads}
               selectedId={selected?.id ?? null}
               loading={admin.loading}
-              onSelect={admin.setSelectedId}
+              onSelect={(id) => {
+                admin.setSelectedId(id);
+                setSheetLeadId(id);
+              }}
               deletingId={admin.deletingId}
               deleteError={admin.deleteError}
               onDelete={admin.deleteLead}
@@ -99,6 +106,8 @@ export default function AdminPage() {
             lead={selected}
             saving={!!selected && admin.savingId === selected.id}
             onStatusChange={(st) => selected && void admin.updateStatus(selected.id, st)}
+            sheetOpen={!!selected && sheetLeadId === selected.id}
+            onCloseSheet={closeSheet}
           />
         </section>
       </main>
