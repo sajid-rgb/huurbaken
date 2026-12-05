@@ -1469,7 +1469,7 @@ blockquote cite {
 
 .unit-field {
   margin-top: 25px;
-  width: 190px;
+  width: min(190px, 100%);
 }
 
 .occupancy-hint {
@@ -2456,12 +2456,29 @@ blockquote cite {
   border-color: var(--forest);
 }
 
+.admin-occ-filter {
+  flex: 0 0 auto;
+}
+
 .admin-occ-filter select {
+  appearance: none;
   border: 1px solid rgba(20, 43, 37, 0.22);
-  background: white;
-  padding: 9px 12px;
+  border-radius: 0;
+  background-color: white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23142b25' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding: 9px 34px 9px 12px;
+  min-height: 40px;
+  max-width: 100%;
   font-size: 13.5px;
   color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-occ-filter select:focus {
+  border-color: var(--orange);
 }
 
 .admin-workspace {
@@ -2515,11 +2532,24 @@ blockquote cite {
 }
 
 .admin-page-info select {
+  appearance: none;
   border: 1px solid rgba(20, 43, 37, 0.22);
-  background: white;
-  padding: 6px 10px;
+  border-radius: 0;
+  background-color: white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23142b25' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding: 6px 30px 6px 10px;
+  min-height: 36px;
+  max-width: 100%;
   font-size: 13.5px;
   color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-page-info select:focus {
+  border-color: var(--orange);
 }
 
 .admin-page-buttons {
@@ -2898,6 +2928,10 @@ blockquote cite {
   .admin-kpis > div:nth-child(n + 3) {
     border-top: 1px solid rgba(20, 43, 37, 0.14);
   }
+  .admin-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
   .admin-workspace {
     grid-template-columns: 1fr;
   }
@@ -3000,6 +3034,7 @@ blockquote cite {
   }
   .faq-list article > p {
     margin-left: 0;
+    margin-right: 0;
   }
   .v2-footer {
     padding: 60px 22px 25px;
@@ -3075,6 +3110,15 @@ blockquote cite {
     grid-template-columns: 1fr;
     gap: 10px;
   }
+  .journey input[type="text"],
+  .journey input[type="email"],
+  .journey input[type="tel"],
+  .journey input[type="number"],
+  .journey input:not([type]),
+  .journey select,
+  .journey textarea {
+    font-size: 16px;
+  }
   .journey-actions {
     padding: 15px 22px;
     position: sticky;
@@ -3085,6 +3129,29 @@ blockquote cite {
     width: auto;
     padding: 60px 22px;
     margin: 0;
+  }
+  .admin-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .admin-occ-filter,
+  .admin-occ-filter select {
+    width: 100%;
+    font-size: 16px;
+  }
+  .admin-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .admin-page-info,
+  .admin-page-buttons {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .admin-page-info select {
+    font-size: 16px;
   }
   .admin-detail-grid {
     grid-template-columns: 1fr;
