@@ -11,7 +11,7 @@ export const SLUGS: Record<Lang, Record<PageKey, string>> = {
     buy: 'wat-wij-kopen',
     about: 'over-ons',
     faq: 'vragen',
-    sell: 'bod-aanvragen',
+    sell: 'waardescan',
     thanks: 'bedankt',
     privacy: 'privacy',
     imprint: 'impressum',
@@ -22,11 +22,16 @@ export const SLUGS: Record<Lang, Record<PageKey, string>> = {
     buy: 'what-we-buy',
     about: 'about-us',
     faq: 'faq',
-    sell: 'get-an-offer',
+    sell: 'value-check',
     thanks: 'thank-you',
     privacy: 'privacy',
     imprint: 'imprint',
   },
+};
+
+const SLUG_ALIASES: Record<Lang, Record<string, PageKey>> = {
+  nl: { 'bod-aanvragen': 'sell' },
+  en: { 'get-an-offer': 'sell' },
 };
 
 export function pathFor(lang: Lang, key: PageKey): string {
@@ -37,5 +42,5 @@ export function pathFor(lang: Lang, key: PageKey): string {
 export function keyFromSlug(lang: Lang, slug: string): PageKey | null {
   const clean = slug.replace(/^\/+|\/+$/g, '');
   const found = PAGES.find((k) => SLUGS[lang][k] === clean);
-  return found ?? null;
+  return found ?? SLUG_ALIASES[lang][clean] ?? null;
 }

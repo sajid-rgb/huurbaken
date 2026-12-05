@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { fmt, useLang } from '../i18n';
@@ -86,6 +87,8 @@ function computeIndicativeOffer(
 
 export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { lang, t } = useLang();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const j = t.journey;
 
   const [step, setStep] = useState(loadStep);
@@ -146,6 +149,28 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
     return () => sub.unsubscribe();
   }, [watch, trigger, getFieldState]);
 
+  const rawStepParam = searchParams.get('step');
+  useEffect(() => {
+    if (!open || submitted) return;
+    if (rawStepParam === null) {
+      const initial = loadStep();
+      setStep(initial);
+      router.replace(`${pathFor(lang, 'sell')}?step=${initial + 1}`, { scroll: false });
+      return;
+    }
+    const parsed = Number.parseInt(rawStepParam, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 5) {
+      const target = parsed - 1;
+      setStep((prev) => (prev === target ? prev : target));
+      saveStep(target);
+    } else {
+      const clamped = Math.min(5, Math.max(1, Number.isFinite(parsed) ? parsed : 1));
+      setStep(clamped - 1);
+      saveStep(clamped - 1);
+      router.replace(`${pathFor(lang, 'sell')}?step=${clamped}`, { scroll: false });
+    }
+  }, [open, submitted, rawStepParam, lang, router]);
+
   useEffect(() => {
     if (!open) return;
     saveStep(step);
@@ -157,6 +182,18 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
   }, [step, open]);
 
   if (!open) return null;
+
+  function goToStep(nextStep: number, replace = false) {
+    const clamped = Math.min(4, Math.max(0, nextStep));
+    setStep(clamped);
+    saveStep(clamped);
+    const url = `${pathFor(lang, 'sell')}?step=${clamped + 1}`;
+    if (replace) {
+      router.replace(url, { scroll: false });
+    } else {
+      router.push(url, { scroll: false });
+    }
+  }
 
   const errorText = (name: FieldName): string | undefined => {
     const key = (errors as Record<string, { message?: string } | undefined>)[name]?.message;
@@ -184,7 +221,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
       setError('timeline', { type: 'manual', message: 'required' });
       return;
     }
-    if (ok) setStep((s) => Math.min(4, s + 1));
+    if (ok) goToStep(step + 1);
   }
 
   const onSubmit = handleSubmit(
@@ -207,25 +244,31 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
         setLeadRef(json.id ? `HB-${json.id.slice(0, 8).toUpperCase()}` : null);
         setStatus('idle');
         setSubmitted(true);
+        router.replace(pathFor(lang, 'sell'), { scroll: false });
       } catch {
         setStatus('error');
       }
     },
     (errs) => {
       const bad = STEP_FIELDS.findIndex((fields) => fields.some((f) => f in errs));
-      if (bad >= 0 && bad !== step) setStep(bad);
+      if (bad >= 0 && bad !== step) goToStep(bad, true);
     },
   );
 
-  function resetJourney() {
+  function resetJourney(syncUrl = true) {
     setSubmitted(false);
     setLeadRef(null);
-    setStep(0);
     reset({ units: '1', contactTime: 'any', timeline: '', consent: false });
+    if (syncUrl) {
+      goToStep(0, true);
+    } else {
+      setStep(0);
+      saveStep(0);
+    }
   }
 
   function handleCloseAfterSuccess() {
-    resetJourney();
+    resetJourney(false);
     onClose();
   }
 
@@ -295,7 +338,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
               <button type="button" className="outline-action" onClick={() => window.print()}>
                 {j.printSummary}
               </button>
-              <button type="button" className="back-action" onClick={resetJourney}>
+              <button type="button" className="back-action" onClick={() => resetJourney()}>
                 {j.newRequest}
               </button>
             </div>
@@ -669,7 +712,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
               <button
                 type="button"
                 className="back-action"
-                onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
+                onClick={() => (step === 0 ? onClose() : goToStep(step - 1))}
               >
                 {j.edit}
               </button>

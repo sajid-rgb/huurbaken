@@ -1,11 +1,11 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { rememberLang, useLang, type Lang } from '../i18n';
 import { pathFor, type PageKey } from '../lib/routes';
-import { captureUtm } from '../lib/draft';
+import { captureUtm, loadStep } from '../lib/draft';
 import { Arrow, Logo } from './Art';
 import { JourneyModal } from './JourneyModal';
 
@@ -127,6 +127,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [journeyOpen, setJourneyOpen] = useState(page === 'sell');
+  const returnPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     captureUtm();
@@ -140,19 +141,24 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (page === 'sell') {
-      setJourneyOpen(true);
-    }
+    setJourneyOpen(page === 'sell');
   }, [page]);
 
   function openJourney() {
+    if (page !== 'sell') {
+      returnPathRef.current = pathname || pathFor(lang, 'home');
+    }
+    const initialStep = loadStep() + 1;
     setJourneyOpen(true);
+    router.push(`${pathFor(lang, 'sell')}?step=${initialStep}`, { scroll: false });
   }
 
   function closeJourney() {
     setJourneyOpen(false);
     if (page === 'sell') {
-      router.push(pathFor(lang, 'home'));
+      const target = returnPathRef.current && returnPathRef.current !== pathname ? returnPathRef.current : pathFor(lang, 'home');
+      returnPathRef.current = null;
+      router.push(target);
     }
   }
 
@@ -237,7 +243,9 @@ export function Layout({ children }: { children: ReactNode }) {
         </footer>
 
         {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOffer={openJourney} />}
-        <JourneyModal open={journeyOpen} onClose={closeJourney} />
+        <Suspense fallback={null}>
+          <JourneyModal open={journeyOpen} onClose={closeJourney} />
+        </Suspense>
       </div>
     </JourneyContext.Provider>
   );
