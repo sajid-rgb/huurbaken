@@ -85,18 +85,26 @@ function computeIndicativeOffer(
   return `${formatEuro(low, lang)} – ${formatEuro(high, lang)}`;
 }
 
+function parseStepParam(raw: string | null): number | null {
+  if (raw === null) return null;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed)) return null;
+  return Math.min(4, Math.max(0, parsed - 1));
+}
+
 export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { lang, t } = useLang();
   const router = useRouter();
   const searchParams = useSearchParams();
   const j = t.journey;
 
-  const [step, setStep] = useState(loadStep);
+  const [step, setStep] = useState(() => parseStepParam(searchParams.get('step')) ?? 0);
   const [submitted, setSubmitted] = useState(false);
   const [leadRef, setLeadRef] = useState<string | null>(null);
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstOpen = useRef(true);
+  const draftRestoredRef = useRef(false);
 
   const {
     register,
@@ -115,7 +123,6 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
       contactTime: 'any',
       timeline: '',
       consent: false,
-      ...loadDraft(),
     },
     mode: 'onSubmit',
   });
@@ -142,8 +149,24 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
   }, [open, onClose]);
 
   useEffect(() => {
+    const draft = loadDraft();
+    if (Object.keys(draft).length > 0) {
+      reset({
+        units: '1',
+        contactTime: 'any',
+        timeline: '',
+        consent: false,
+        ...draft,
+      });
+    }
+    draftRestoredRef.current = true;
+  }, [reset]);
+
+  useEffect(() => {
     const sub = watch((v, { name }) => {
-      saveDraft(v as Partial<LeadFormInput>);
+      if (draftRestoredRef.current) {
+        saveDraft(v as Partial<LeadFormInput>);
+      }
       if (name && getFieldState(name).invalid) void trigger(name);
     });
     return () => sub.unsubscribe();
