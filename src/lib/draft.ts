@@ -1,7 +1,6 @@
-import type { LeadFormInput } from './leadSchema';
+import { OCCUPANCY, PROPERTY_TYPES, type LeadFormInput } from './leadSchema';
 
 const DRAFT_KEY = 'hb-lead-draft';
-const STEP_KEY = 'hb-lead-step';
 const UTM_KEY = 'hb-utm';
 
 type Draft = Partial<LeadFormInput>;
@@ -25,7 +24,15 @@ function write(key: string, value: unknown) {
   }
 }
 
-export const loadDraft = (): Draft => read<Draft>(DRAFT_KEY, {});
+/** Drop enum values that are no longer valid (e.g. drafts saved before an option was removed). */
+function sanitize(d: Draft): Draft {
+  const clean: Draft = { ...d };
+  if (clean.occupancy && !(OCCUPANCY as readonly string[]).includes(clean.occupancy)) delete clean.occupancy;
+  if (clean.propertyType && !(PROPERTY_TYPES as readonly string[]).includes(clean.propertyType)) delete clean.propertyType;
+  return clean;
+}
+
+export const loadDraft = (): Draft => sanitize(read<Draft>(DRAFT_KEY, {}));
 
 export function saveDraft(d: Draft) {
   const rest: Draft = { ...d };
@@ -34,20 +41,10 @@ export function saveDraft(d: Draft) {
   write(DRAFT_KEY, rest);
 }
 
-export const mergeDraft = (d: Draft) => saveDraft({ ...loadDraft(), ...d });
-
-export const loadStep = (): number => {
-  const s = read<number>(STEP_KEY, 0);
-  return s >= 0 && s <= 4 ? s : 0;
-};
-
-export const saveStep = (s: number) => write(STEP_KEY, s);
-
 export function clearDraft() {
   if (typeof window === 'undefined') return;
   try {
     sessionStorage.removeItem(DRAFT_KEY);
-    sessionStorage.removeItem(STEP_KEY);
   } catch {
     /* ignore */
   }

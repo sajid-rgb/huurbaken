@@ -1,6 +1,6 @@
 # Huurbaken Brand Identity
 
-Brand assets, color palette, and typography tokens for **Huurbaken** (direct buyer of rented and vacant residential property in the Netherlands and Germany).
+Brand assets, color palette, and typography tokens for **Huurbaken** (direct buyer of fully and partly rented residential property in the Netherlands and Germany).
 
 ## Logo Files
 

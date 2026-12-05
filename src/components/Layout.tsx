@@ -8,6 +8,7 @@ import { pathFor, type PageKey } from '../lib/routes';
 import { captureUtm, clearDraft } from '../lib/draft';
 import { Arrow, Logo, SectionLoader } from './Art';
 import { JourneyModal } from './JourneyModal';
+import { cx, langSelected, primaryAction, routeLoader, smallCta } from './ui';
 
 interface JourneyCtx {
   openJourney: () => void;
@@ -19,16 +20,23 @@ export function useJourney() {
   return useContext(JourneyContext);
 }
 
-export function LangSwitch() {
+const LANG_TONE = {
+  default: { root: 'text-[#6b7974]', selected: 'text-ink decoration-orange', link: 'hover:text-ink' },
+  drawer: { root: 'text-[#8ea59d]', selected: 'text-white decoration-lime', link: 'hover:text-white' },
+  footer: { root: 'text-[#758982]', selected: 'text-white decoration-lime', link: 'hover:text-white' },
+} as const;
+
+function LangSwitch({ tone = 'default' }: { tone?: keyof typeof LANG_TONE }) {
   const { lang, page, t } = useLang();
   const target = (l: Lang) => pathFor(l, page ?? 'home');
+  const c = LANG_TONE[tone];
   return (
-    <div className="language" role="group" aria-label="Language / Taal">
+    <div className={cx('flex items-center gap-[6px] text-[13px]', c.root)} role="group" aria-label="Language / Taal">
       {(['nl', 'en'] as const).map((l, idx) => (
-        <span key={l} className="language-item">
+        <span key={l} className="inline-flex items-center gap-[6px]">
           {idx > 0 && <span aria-hidden="true">/</span>}
           {l === lang ? (
-            <span className="selected" aria-current="true">
+            <span className={cx('p-0 border-0 bg-transparent', langSelected, c.selected)} aria-current="true" title={l === 'nl' ? 'Nederlands' : 'English'}>
               {l.toUpperCase()}
             </span>
           ) : (
@@ -38,6 +46,7 @@ export function LangSwitch() {
               lang={l}
               aria-label={t.nav.switchTo}
               onClick={() => rememberLang(l)}
+              className={cx('p-0 border-0 bg-transparent text-inherit cursor-pointer', c.link)}
             >
               {l.toUpperCase()}
             </Link>
@@ -75,16 +84,27 @@ function MobileMenu({ onClose, onOffer }: { onClose: () => void; onOffer: () => 
   }, [onClose]);
 
   return (
-    <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu" ref={ref}>
-      <div className="mobile-drawer-top">
+    <div
+      className="fixed inset-0 z-[80] bg-forest text-white flex flex-col pt-5 px-6 pb-8"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      ref={ref}
+    >
+      <div className="flex items-center justify-between min-h-[46px]">
         <Link href={pathFor(lang, 'home')} aria-label={t.nav.home} onClick={onClose}>
-          <Logo />
+          <Logo mark="light" />
         </Link>
-        <button type="button" className="mobile-drawer-close" onClick={onClose} aria-label={t.nav.close}>
+        <button
+          type="button"
+          className="w-[42px] h-[42px] border-0 bg-transparent text-white font-serif text-[32px] cursor-pointer grid place-items-center"
+          onClick={onClose}
+          aria-label={t.nav.close}
+        >
           ×
         </button>
       </div>
-      <nav aria-label="Mobile">
+      <nav aria-label="Mobile" className="flex flex-col mt-9">
         {NAV_ITEMS.map(({ key, labelKey }) => {
           const href = pathFor(lang, key);
           return (
@@ -92,17 +112,20 @@ function MobileMenu({ onClose, onOffer }: { onClose: () => void; onOffer: () => 
               key={key}
               href={href}
               onClick={onClose}
-              className={pathname === href ? 'active' : ''}
+              className={cx(
+                'font-serif text-[32px] py-[14px] border-b border-white/14',
+                pathname === href && 'text-lime',
+              )}
             >
               {t.nav[labelKey]}
             </Link>
           );
         })}
       </nav>
-      <div className="mobile-drawer-foot">
+      <div className="mt-auto flex flex-col gap-[18px]">
         <button
           type="button"
-          className="primary-action cream"
+          className={cx(primaryAction('cream'), 'w-full')}
           onClick={() => {
             onClose();
             onOffer();
@@ -111,14 +134,22 @@ function MobileMenu({ onClose, onOffer }: { onClose: () => void; onOffer: () => 
           {t.nav.offer}
           <Arrow />
         </button>
-        <div className="mobile-drawer-meta">
+        <div className="flex justify-between items-center text-[13px] text-mint">
           <a href={`tel:${t.contact.phoneHref}`}>{t.contact.phone}</a>
-          <LangSwitch />
+          <LangSwitch tone="drawer" />
         </div>
       </div>
     </div>
   );
 }
+
+/** Sticky top bar; shared with the admin login screen. */
+export const siteHeader =
+  'h-[82px] px-[4.5vw] flex items-center justify-between bg-paper sticky top-0 z-30 border-b border-ink/12 tablet:h-[72px] tablet:px-5';
+
+const footerCol = 'flex flex-col gap-3 text-[#b4c3be] text-[14px] leading-[1.6] phone:min-w-0 phone:[overflow-wrap:anywhere]';
+const footerHead = 'text-white text-[12px] uppercase tracking-[0.12em] mb-[6px]';
+const footerLink = 'hover:text-white';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { lang, page, t } = useLang();
@@ -186,87 +217,103 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <JourneyContext.Provider value={{ openJourney }}>
-      <div className="v2-site" onClick={handleNavClick}>
-        {navLoading && <div className="nav-progress" role="progressbar" aria-label="Loading page" />}
-        <a href="#main" className="skip">
+      <div className="overflow-x-clip min-h-screen flex flex-col" onClick={handleNavClick}>
+        {navLoading && (
+          <div
+            className="fixed top-0 left-0 right-0 h-[3px] z-[300] bg-forest/12 overflow-hidden after:content-[''] after:absolute after:inset-0 after:w-[38%] after:bg-orange after:animate-hb-bar"
+            role="progressbar"
+            aria-label="Loading page"
+          />
+        )}
+        <a
+          href="#main"
+          className="absolute left-4 -top-[60px] focus:top-3 z-[200] bg-forest text-paper py-[10px] px-4 text-[13px]"
+        >
           {t.nav.skip}
         </a>
 
-        <header className="v2-nav">
+        <header className={siteHeader}>
           <Link href={pathFor(lang, 'home')} aria-label={t.nav.home}>
-            <Logo />
+            <Logo textClassName="phone:text-[12px]" />
           </Link>
 
-          <nav className="v2-links" aria-label="Main">
+          <nav className="flex gap-[34px] text-[14.5px] font-medium tablet:hidden" aria-label="Main">
             {NAV_ITEMS.map(({ key, labelKey }) => {
               const href = pathFor(lang, key);
               return (
-                <Link key={key} href={href} className={pathname === href ? 'active' : ''}>
+                <Link
+                  key={key}
+                  href={href}
+                  className={cx(
+                    'py-2 border-b-[1.5px] transition-[border-color] duration-150 hover:border-ink',
+                    pathname === href ? 'border-ink' : 'border-transparent',
+                  )}
+                >
                   {t.nav[labelKey]}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="nav-actions">
+          <div className="flex items-center gap-6 phone:gap-3">
             <LangSwitch />
-            <button type="button" className="small-cta" onClick={openJourney}>
+            <button type="button" className={smallCta} onClick={openJourney}>
               {t.nav.offer}
               <Arrow />
             </button>
             <button
               type="button"
-              className="mobile-menu"
+              className="hidden tablet:flex flex-col justify-center gap-[6px] w-[35px] h-[35px] border-0 bg-transparent cursor-pointer"
               onClick={() => setMenuOpen(true)}
               aria-label={t.nav.menu}
               aria-expanded={menuOpen}
             >
-              <span />
-              <span />
+              <span className="block w-[23px] h-[1.5px] bg-ink" />
+              <span className="block w-[23px] h-[1.5px] bg-ink" />
             </button>
           </div>
         </header>
 
-        <main id="main" tabIndex={-1}>
+        <main id="main" tabIndex={-1} className="flex-1">
           {children}
         </main>
 
-        <footer className="v2-footer">
-          <div>
-            <Logo />
+        <footer className="pt-[75px] px-[8vw] pb-[25px] bg-[#0c241e] text-white grid grid-cols-[2fr_1fr_1.4fr_1fr] gap-[6%] tablet:grid-cols-[1.5fr_1fr_1fr] phone:pt-[60px] phone:px-[22px] phone:grid-cols-[1fr_1fr] xs:grid-cols-[1fr] xs:gap-y-9">
+          <div className={cx(footerCol, 'phone:col-span-full')}>
+            <Logo mark="light" className="text-white mb-[10px]" />
             <p>{t.footer.text}</p>
           </div>
-          <div>
-            <strong>{t.footer.company}</strong>
-            <Link href={pathFor(lang, 'how')}>{t.nav.how}</Link>
-            <Link href={pathFor(lang, 'buy')}>{t.nav.buy}</Link>
-            <Link href={pathFor(lang, 'about')}>{t.nav.about}</Link>
-            <Link href={pathFor(lang, 'faq')}>{t.nav.faq}</Link>
+          <div className={footerCol}>
+            <strong className={footerHead}>{t.footer.company}</strong>
+            <Link className={footerLink} href={pathFor(lang, 'how')}>{t.nav.how}</Link>
+            <Link className={footerLink} href={pathFor(lang, 'buy')}>{t.nav.buy}</Link>
+            <Link className={footerLink} href={pathFor(lang, 'about')}>{t.nav.about}</Link>
+            <Link className={footerLink} href={pathFor(lang, 'faq')}>{t.nav.faq}</Link>
           </div>
-          <div>
-            <strong>{t.footer.contact}</strong>
-            <a href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
-            <a href={`tel:${t.contact.phoneHref}`}>{t.contact.phone}</a>
+          <div className={footerCol}>
+            <strong className={footerHead}>{t.footer.contact}</strong>
+            <a className={footerLink} href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
+            <a className={footerLink} href={`tel:${t.contact.phoneHref}`}>{t.contact.phone}</a>
             <span>
               {t.contact.addressLine1}
               <br />
               {t.contact.addressLine2}
             </span>
           </div>
-          <div>
-            <strong>{t.footer.legal}</strong>
-            <Link href={pathFor(lang, 'privacy')}>{t.footer.privacy}</Link>
-            <Link href={pathFor(lang, 'imprint')}>{t.footer.terms}</Link>
-            <Link href="/admin">Acquisitions Portal</Link>
+          <div className={cx(footerCol, 'tablet:hidden')}>
+            <strong className={footerHead}>{t.footer.legal}</strong>
+            <Link className={footerLink} href={pathFor(lang, 'privacy')}>{t.footer.privacy}</Link>
+            <Link className={footerLink} href={pathFor(lang, 'imprint')}>{t.footer.terms}</Link>
+            <Link className={footerLink} href="/admin">Acquisitions Portal</Link>
           </div>
-          <small>
+          <small className="col-span-full border-t border-white/13 pt-5 mt-10 text-[#93a69f] text-[12px] flex justify-between items-center flex-wrap gap-3">
             <span>{t.footer.rights}</span>
-            <LangSwitch />
+            <LangSwitch tone="footer" />
           </small>
         </footer>
 
         {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOffer={openJourney} />}
-        <Suspense fallback={page === 'sell' ? <div className="route-loader"><SectionLoader /></div> : null}>
+        <Suspense fallback={page === 'sell' ? <div className={routeLoader}><SectionLoader /></div> : null}>
           <JourneyModal open={journeyOpen} onClose={closeJourney} />
         </Suspense>
       </div>

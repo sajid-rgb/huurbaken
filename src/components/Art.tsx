@@ -1,8 +1,28 @@
-export function Logo() {
+import { cx } from './ui';
+
+/**
+ * `mark="light"` is the lime badge used on dark backgrounds.
+ * `className`/`textClassName` let a context adjust spacing or the wordmark.
+ */
+export function Logo({
+  mark = 'dark',
+  className,
+  textClassName,
+}: {
+  mark?: 'dark' | 'light';
+  className?: string;
+  textClassName?: string;
+}) {
   return (
-    <span className="hb-logo">
-      <i aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <span className={cx('inline-flex items-center gap-[11px]', className)}>
+      <i
+        aria-hidden="true"
+        className={cx(
+          'w-[31px] h-[31px] grid place-items-center rounded-[50%_50%_50%_8px]',
+          mark === 'dark' ? 'bg-forest text-lime' : 'bg-lime text-forest',
+        )}
+      >
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className="w-6 h-6 block">
           <path
             d="M20.5 19v26M43.5 19v26M20.5 33.5 32 25.5l11.5 8"
             stroke="currentColor"
@@ -12,7 +32,7 @@ export function Logo() {
           />
         </svg>
       </i>
-      <b>HUURBAKEN</b>
+      <b className={cx('font-brand tracking-[0.14em] text-[14px] font-bold', textClassName)}>HUURBAKEN</b>
     </span>
   );
 }
@@ -90,8 +110,11 @@ export function StepIcon({ index }: { index: number }) {
 
 export function SectionLoader({ label }: { label?: string }) {
   return (
-    <span className="hb-loader" role="status" aria-live="polite">
-      <span className="hb-spinner" aria-hidden="true" />
+    <span className="inline-flex items-center gap-[10px] text-[13.5px] font-medium text-muted" role="status" aria-live="polite">
+      <span
+        className="w-4 h-4 flex-none rounded-full border-2 border-ink/18 border-t-forest animate-hb-spin"
+        aria-hidden="true"
+      />
       {label && <span>{label}</span>}
     </span>
   );

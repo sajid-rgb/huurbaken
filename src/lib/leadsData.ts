@@ -1,14 +1,14 @@
 export const LEAD_STATUSES = ['new', 'contacted', 'offer', 'closed', 'lost'] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
-export const LEAD_OCCUPANCIES = ['full', 'partial', 'vacant'] as const;
+export const LEAD_OCCUPANCIES = ['full', 'partial'] as const;
 export type LeadOccupancy = (typeof LEAD_OCCUPANCIES)[number];
 
 export interface LeadSummary {
   total: number;
   newCount: number;
-  rentedCount: number;
-  vacantCount: number;
+  fullCount: number;
+  partialCount: number;
   totalUnits: number;
   totalRent: number;
   byStatus: Record<LeadStatus, number>;
@@ -42,7 +42,7 @@ export interface LeadRecord {
   house_number: string;
   city: string | null;
   units: number;
-  occupancy: 'full' | 'partial' | 'vacant';
+  occupancy: LeadOccupancy;
   est_value: string | null;
   monthly_rent: string | null;
   timeline: string | null;

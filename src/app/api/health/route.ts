@@ -1,10 +1,10 @@
-import { NextResponse } from 'next/server';
+import crypto from 'node:crypto';
 import { checkDbHealth } from '@/lib/db';
+import { json, log } from '@/lib/server/http';
 
+/** Public liveness probe. Error details go to the logs, never to the response. */
 export async function GET() {
   const db = await checkDbHealth();
-  return NextResponse.json(
-    { ok: db.ok, service: 'huurbaken-nextjs', backend: db.backend, error: db.error },
-    { status: db.ok ? 200 : 503, headers: { 'cache-control': 'no-store' } },
-  );
+  if (!db.ok) log('error', crypto.randomUUID(), 'health check failed', { backend: db.backend, err: db.error });
+  return json(db.ok ? 200 : 503, { ok: db.ok, service: 'huurbaken-nextjs', backend: db.backend });
 }

@@ -1,59 +1,57 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { listLeads, updateLeadStatus } from '@/lib/db';
+import crypto from 'node:crypto';
+import type { NextRequest } from 'next/server';
+import { deleteLead, listLeads, updateLeadStatus } from '@/lib/db';
 import { LEAD_OCCUPANCIES, LEAD_STATUSES, type LeadOccupancy, type LeadStatus } from '@/lib/leadsData';
+import { ADMIN_AUTH_STATUS, checkAdmin } from '@/lib/server/adminAuth';
+import { isSameOrigin, json, log } from '@/lib/server/http';
 
-const env = (k: string) => process.env[k]?.trim() || undefined;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_QUERY = 120;
 
-function json(status: number, body: unknown) {
-  return NextResponse.json(body, {
-    status,
-    headers: { 'cache-control': 'no-store' },
-  });
+const isStatus = (v: string): v is LeadStatus => (LEAD_STATUSES as readonly string[]).includes(v);
+const isOccupancy = (v: string): v is LeadOccupancy => (LEAD_OCCUPANCIES as readonly string[]).includes(v);
+
+function positiveInt(raw: string | null, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
+  const n = Number.parseInt(raw ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? Math.min(max, n) : fallback;
 }
 
-function isAuthorized(req: NextRequest): boolean {
-  const expected = env('ADMIN_PASSCODE') ?? '123456';
-  const auth = req.headers.get('authorization') ?? '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  return token.length > 0 && token === expected;
+async function authorize(req: NextRequest) {
+  const result = await checkAdmin(req);
+  return result === 'ok' ? null : json(ADMIN_AUTH_STATUS[result], { ok: false, error: result });
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) return json(401, { ok: false, error: 'unauthorized' });
+  const denied = await authorize(req);
+  if (denied) return denied;
 
   const sp = req.nextUrl.searchParams;
-  const q = sp.get('q')?.trim() ?? '';
-  const rawStatus = sp.get('status')?.trim() || 'all';
-  const rawOccupancy = sp.get('occupancy')?.trim() || 'all';
+  const status = sp.get('status')?.trim() || 'all';
+  const occupancy = sp.get('occupancy')?.trim() || 'all';
 
-  if (rawStatus !== 'all' && !LEAD_STATUSES.includes(rawStatus as LeadStatus)) {
-    return json(400, { ok: false, error: 'invalid_status_filter' });
-  }
-  if (rawOccupancy !== 'all' && !LEAD_OCCUPANCIES.includes(rawOccupancy as LeadOccupancy)) {
-    return json(400, { ok: false, error: 'invalid_occupancy_filter' });
-  }
-
-  const pageRaw = Number.parseInt(sp.get('page') ?? '1', 10);
-  const pageSizeRaw = Number.parseInt(sp.get('pageSize') ?? '10', 10);
-  const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
-  const pageSize = Number.isFinite(pageSizeRaw) && pageSizeRaw > 0 ? Math.min(100, pageSizeRaw) : 10;
+  if (status !== 'all' && !isStatus(status)) return json(400, { ok: false, error: 'invalid_status_filter' });
+  if (occupancy !== 'all' && !isOccupancy(occupancy)) return json(400, { ok: false, error: 'invalid_occupancy_filter' });
 
   try {
     const result = await listLeads({
-      q,
-      status: rawStatus as LeadStatus | 'all',
-      occupancy: rawOccupancy as LeadOccupancy | 'all',
-      page,
-      pageSize,
+      q: (sp.get('q') ?? '').trim().slice(0, MAX_QUERY),
+      status: status as LeadStatus | 'all',
+      occupancy: occupancy as LeadOccupancy | 'all',
+      page: positiveInt(sp.get('page'), 1),
+      pageSize: positiveInt(sp.get('pageSize'), 10, 100),
     });
     return json(200, { ok: true, ...result });
   } catch (err) {
-    return json(500, { ok: false, error: 'db_read_failed', detail: String(err) });
+    const reqId = crypto.randomUUID();
+    log('error', reqId, 'leads read failed', { err: String(err) });
+    return json(500, { ok: false, error: 'db_read_failed' }, reqId);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isAuthorized(req)) return json(401, { ok: false, error: 'unauthorized' });
+  if (!isSameOrigin(req)) return json(403, { ok: false, error: 'forbidden' });
+  const denied = await authorize(req);
+  if (denied) return denied;
 
   let body: { id?: unknown; status?: unknown };
   try {
@@ -63,8 +61,8 @@ export async function PATCH(req: NextRequest) {
   }
 
   const id = typeof body.id === 'string' ? body.id.trim() : '';
-  const status = typeof body.status === 'string' ? (body.status as LeadStatus) : null;
-  if (!id || !status || !LEAD_STATUSES.includes(status)) {
+  const status = typeof body.status === 'string' ? body.status : '';
+  if (!UUID_RE.test(id) || !isStatus(status)) {
     return json(400, { ok: false, error: 'invalid_payload' });
   }
 
@@ -73,6 +71,28 @@ export async function PATCH(req: NextRequest) {
     if (!updated) return json(404, { ok: false, error: 'not_found' });
     return json(200, { ok: true, lead: updated });
   } catch (err) {
-    return json(500, { ok: false, error: 'db_update_failed', detail: String(err) });
+    const reqId = crypto.randomUUID();
+    log('error', reqId, 'lead update failed', { leadId: id, err: String(err) });
+    return json(500, { ok: false, error: 'db_update_failed' }, reqId);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!isSameOrigin(req)) return json(403, { ok: false, error: 'forbidden' });
+  const denied = await authorize(req);
+  if (denied) return denied;
+
+  const id = req.nextUrl.searchParams.get('id')?.trim() ?? '';
+  if (!UUID_RE.test(id)) return json(400, { ok: false, error: 'invalid_id' });
+
+  try {
+    const deleted = await deleteLead(id);
+    if (!deleted) return json(404, { ok: false, error: 'not_found' });
+    log('info', crypto.randomUUID(), 'lead deleted', { leadId: id });
+    return json(200, { ok: true, id });
+  } catch (err) {
+    const reqId = crypto.randomUUID();
+    log('error', reqId, 'lead delete failed', { leadId: id, err: String(err) });
+    return json(500, { ok: false, error: 'db_delete_failed' }, reqId);
   }
 }

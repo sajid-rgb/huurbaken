@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check } from './Art';
+import { cx } from './ui';
 
-export interface SelectOption<T extends string> {
+interface SelectOption<T extends string> {
   value: T;
   label: string;
 }
@@ -13,6 +14,9 @@ export function CustomSelect<T extends string>({
   labelledBy,
   ariaLabel,
   variant = 'underline',
+  size = 'md',
+  className,
+  menuClassName,
   value,
   options,
   onChange,
@@ -21,6 +25,11 @@ export function CustomSelect<T extends string>({
   labelledBy?: string;
   ariaLabel?: string;
   variant?: 'underline' | 'boxed';
+  /** `sm` is the compact boxed trigger used in the admin pagination bar. */
+  size?: 'md' | 'sm';
+  /** Replaces the default `w-full min-w-0` sizing of the wrapper. */
+  className?: string;
+  menuClassName?: string;
   value: T;
   options: SelectOption<T>[];
   onChange: (value: T) => void;
@@ -106,13 +115,33 @@ export function CustomSelect<T extends string>({
     }
   }
 
+  const trigger =
+    variant === 'underline'
+      ? cx(
+          'min-h-12 border-0 border-b pt-3 pr-1 pb-3 pl-0 bg-transparent text-[16px] focus-visible:border-b-orange',
+          open ? 'border-b-orange' : 'border-b-[#9fa9a5]',
+        )
+      : cx(
+          'border bg-white text-[13.5px] phone:text-[15px] focus-visible:border-orange',
+          size === 'sm' ? 'min-h-9 px-[10px] py-[6px]' : 'min-h-10 px-3 py-2',
+          open ? 'border-orange' : 'border-ink/22',
+        );
+
   return (
-    <div className={`hb-select hb-select-${variant}${open ? ' open' : ''}`} ref={rootRef} onKeyDown={handleKeyDown}>
+    <div
+      className={cx('relative normal-case tracking-normal', className ?? 'w-full min-w-0')}
+      ref={rootRef}
+      onKeyDown={handleKeyDown}
+    >
       <button
         ref={triggerRef}
         type="button"
         id={id}
-        className="hb-select-trigger"
+        className={cx(
+          'w-full flex items-center justify-between gap-3 rounded-none text-ink font-normal text-left cursor-pointer',
+          'transition-[border-color] duration-150 ease-[ease] focus-visible:outline-none',
+          trigger,
+        )}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -120,8 +149,13 @@ export function CustomSelect<T extends string>({
         aria-labelledby={labelledBy ? `${labelledBy} ${id}` : undefined}
         onClick={toggleOpen}
       >
-        <span>{selectedOption?.label}</span>
-        <svg className="hb-select-caret" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+        <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{selectedOption?.label}</span>
+        <svg
+          className={cx('w-3 h-2 flex-none text-ink transition-transform duration-[180ms] ease-[ease]', open && 'rotate-180')}
+          viewBox="0 0 12 8"
+          fill="none"
+          aria-hidden="true"
+        >
           <path d="m1 1.5 5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -130,7 +164,12 @@ export function CustomSelect<T extends string>({
         <div
           id={listId}
           role="listbox"
-          className={`hb-select-menu${openUp ? ' up' : ''}`}
+          className={cx(
+            'absolute left-0 right-0 z-40 flex flex-col max-h-[260px] overflow-y-auto bg-white',
+            'border border-ink/22 shadow-[0_14px_32px_rgba(20,43,37,0.12)]',
+            openUp ? 'top-auto bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]',
+            menuClassName,
+          )}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
         >
@@ -143,7 +182,14 @@ export function CustomSelect<T extends string>({
                 key={opt.value}
                 role="option"
                 aria-selected={isSelected}
-                className={`hb-select-option${isSelected ? ' selected' : ''}${isActive ? ' active' : ''}`}
+                className={cx(
+                  'w-full min-h-[46px] flex items-center justify-between gap-3 px-4 py-3 text-[15.5px] text-left cursor-pointer',
+                  'border-0 border-b border-ink/8 last:border-b-0 transition-[background] duration-[120ms] ease-[ease]',
+                  '[&_svg]:w-4 [&_svg]:h-4 [&_svg]:flex-none [&_svg]:text-forest',
+                  isSelected
+                    ? 'bg-mist text-forest font-semibold'
+                    : cx('text-ink font-normal hover:bg-sand', isActive ? 'bg-sand' : 'bg-white'),
+                )}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => selectOption(opt.value)}
               >

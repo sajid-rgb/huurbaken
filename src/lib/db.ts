@@ -12,7 +12,7 @@ const globalForDb = globalThis as typeof globalThis & {
   __hbInit?: Promise<void>;
 };
 
-export function isPostgresConfigured(): boolean {
+function isPostgresConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
 
@@ -222,17 +222,17 @@ function computeSummaryFromLeads(leads: LeadRecord[]): LeadSummary {
     closed: 0,
     lost: 0,
   };
-  let rentedCount = 0;
-  let vacantCount = 0;
+  let fullCount = 0;
+  let partialCount = 0;
   let totalUnits = 0;
   let totalRent = 0;
 
   for (const lead of leads) {
     byStatus[lead.status] = (byStatus[lead.status] ?? 0) + 1;
-    if (lead.occupancy === 'vacant') {
-      vacantCount += 1;
-    } else {
-      rentedCount += 1;
+    if (lead.occupancy === 'partial') {
+      partialCount += 1;
+    } else if (lead.occupancy === 'full') {
+      fullCount += 1;
     }
     if (lead.status !== 'lost') {
       totalUnits += Number(lead.units) || 0;
@@ -244,8 +244,8 @@ function computeSummaryFromLeads(leads: LeadRecord[]): LeadSummary {
   return {
     total: leads.length,
     newCount: byStatus.new,
-    rentedCount,
-    vacantCount,
+    fullCount,
+    partialCount,
     totalUnits,
     totalRent,
     byStatus,
@@ -325,8 +325,8 @@ export async function listLeads(query: ListLeadsQuery = {}): Promise<ListLeadsRe
     summary: {
       total: number;
       new_count: number;
-      rented_count: number;
-      vacant_count: number;
+      full_count: number;
+      partial_count: number;
       total_units: number;
       total_rent: number;
       contacted_count: number;
@@ -346,8 +346,8 @@ export async function listLeads(query: ListLeadsQuery = {}): Promise<ListLeadsRe
         SELECT
           COUNT(*)::int AS total,
           COUNT(*) FILTER (WHERE status = 'new')::int AS new_count,
-          COUNT(*) FILTER (WHERE occupancy IN ('full', 'partial'))::int AS rented_count,
-          COUNT(*) FILTER (WHERE occupancy = 'vacant')::int AS vacant_count,
+          COUNT(*) FILTER (WHERE occupancy = 'full')::int AS full_count,
+          COUNT(*) FILTER (WHERE occupancy = 'partial')::int AS partial_count,
           COALESCE(SUM(units) FILTER (WHERE status <> 'lost'), 0)::int AS total_units,
           COALESCE(SUM(NULLIF(regexp_replace(COALESCE(monthly_rent, ''), '[^0-9]', '', 'g'), '')::bigint) FILTER (WHERE status <> 'lost'), 0)::bigint AS total_rent,
           COUNT(*) FILTER (WHERE status = 'contacted')::int AS contacted_count,
@@ -399,8 +399,8 @@ export async function listLeads(query: ListLeadsQuery = {}): Promise<ListLeadsRe
     summary: {
       total: Number(s?.total ?? 0),
       newCount: Number(s?.new_count ?? 0),
-      rentedCount: Number(s?.rented_count ?? 0),
-      vacantCount: Number(s?.vacant_count ?? 0),
+      fullCount: Number(s?.full_count ?? 0),
+      partialCount: Number(s?.partial_count ?? 0),
       totalUnits: Number(s?.total_units ?? 0),
       totalRent: Number(s?.total_rent ?? 0),
       byStatus: {
@@ -442,5 +442,21 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
       [status, id],
     );
     return rows[0] ?? null;
+  });
+}
+
+/** Permanently remove a lead. Returns false when no lead has that id. */
+export async function deleteLead(id: string): Promise<boolean> {
+  if (!isPostgresConfigured()) {
+    const leads = await readLocalLeads();
+    const next = leads.filter((lead) => lead.id !== id);
+    if (next.length === leads.length) return false;
+    await writeFile(DATA_FILE, next.map((l) => JSON.stringify(l)).join('\n') + (next.length ? '\n' : ''), 'utf8');
+    return true;
+  }
+
+  return runWithSchema(async (pool) => {
+    const { rowCount } = await pool.query('DELETE FROM public.leads WHERE id = $1', [id]);
+    return (rowCount ?? 0) > 0;
   });
 }
