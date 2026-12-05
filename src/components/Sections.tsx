@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useLang } from '../i18n';
 import { pathFor } from '../lib/routes';
-import { Arrow, Check } from './Art';
+import { Arrow, Check, StepIcon } from './Art';
 import { useJourney } from './Layout';
 
 export function PageHead({
@@ -72,7 +72,7 @@ export function ProcessSection() {
             <h3>{s.title}</h3>
             <p>{s.text}</p>
             <div className="process-symbol" aria-hidden="true">
-              {s.symbol}
+              <StepIcon index={index} />
             </div>
           </article>
         ))}
@@ -270,7 +270,10 @@ export function CasesSection() {
       <div className="cases-grid">
         {t.cases.items.map((item) => (
           <article className={`case-card ${item.tone}`} key={item.city}>
-            <span className="case-badge">{item.status}</span>
+            <span className="case-badge">
+              {item.status}
+              {item.statusNote ? ` · ${item.statusNote}` : ''}
+            </span>
             <div>
               <h3>{item.city}</h3>
               <p>{item.type}</p>

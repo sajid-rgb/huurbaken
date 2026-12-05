@@ -684,8 +684,12 @@ a {
   display: grid;
   place-items: center;
   color: var(--lime);
-  font-family: var(--serif);
-  font-size: 21px;
+}
+
+.process-symbol svg {
+  width: 21px;
+  height: 21px;
+  display: block;
 }
 
 /* ---------- Tenant Impact ---------- */
