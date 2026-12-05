@@ -266,7 +266,7 @@ export function CasesSection() {
         {t.cases.label}
       </p>
       <h2 className="h3">{t.cases.title}</h2>
-      <p style={{ color: 'var(--muted)', maxWidth: 560, marginTop: 12 }}>{t.cases.subtitle}</p>
+      <p className="cases-subtitle">{t.cases.subtitle}</p>
       <div className="cases-grid">
         {t.cases.items.map((item) => (
           <article className={`case-card ${item.tone}`} key={item.city}>

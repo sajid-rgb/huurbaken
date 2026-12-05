@@ -253,6 +253,12 @@ a {
   font-size: 13px;
 }
 
+.language-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .language a,
 .language span.selected,
 .language button {
@@ -919,6 +925,10 @@ blockquote cite {
   gap: 14px;
 }
 
+.team-grid.team-grid-about {
+  margin-top: 64px;
+}
+
 .team-card {
   height: 270px;
   padding: 24px;
@@ -1293,6 +1303,26 @@ blockquote cite {
   transition: width 0.3s ease;
 }
 
+.journey-progress span.progress-step-1 {
+  width: 20%;
+}
+
+.journey-progress span.progress-step-2 {
+  width: 40%;
+}
+
+.journey-progress span.progress-step-3 {
+  width: 60%;
+}
+
+.journey-progress span.progress-step-4 {
+  width: 80%;
+}
+
+.journey-progress span.progress-step-5 {
+  width: 100%;
+}
+
 .journey-content {
   width: min(690px, 82%);
   margin: auto;
@@ -1454,6 +1484,14 @@ blockquote cite {
   height: 16px;
   color: var(--forest);
   flex: none;
+}
+
+.journey label.field-label.field-message {
+  margin-top: 28px;
+}
+
+.journey .value-fields {
+  margin-top: 10px;
 }
 
 .journey label.field-label span.opt {
@@ -1670,6 +1708,12 @@ blockquote cite {
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
+}
+
+.cases-subtitle {
+  color: var(--muted);
+  max-width: 560px;
+  margin-top: 12px;
 }
 
 .cases-grid {
@@ -1920,6 +1964,19 @@ blockquote cite {
   margin: 20px 0 0;
 }
 
+.side-copy p.faq-contact-kicker {
+  margin-top: 0;
+}
+
+.side-copy p.faq-contact-hours {
+  margin-top: 8px;
+}
+
+.faq-contact-phone {
+  display: block;
+  margin-top: 8px;
+}
+
 .side-copy .primary-action,
 .side-copy .outline-action {
   margin-top: 28px;
@@ -1932,6 +1989,10 @@ blockquote cite {
   line-height: 1.1;
   letter-spacing: -0.025em;
   margin: 0;
+}
+
+.h3.thanks-next-title {
+  margin-top: 56px;
 }
 
 .panel {
@@ -2072,6 +2133,10 @@ blockquote cite {
   padding: 0;
   margin: 36px 0 0;
   border-top: 1px solid rgba(20, 43, 37, 0.2);
+}
+
+.buy-list.buy-list-flush {
+  margin-top: 0;
 }
 
 .buy-list li {
@@ -3156,7 +3221,13 @@ blockquote cite {
     min-height: 480px;
   }
   .team-grid,
-  .cases-grid {
+  .cases-subtitle {
+  color: var(--muted);
+  max-width: 560px;
+  margin-top: 12px;
+}
+
+.cases-grid {
     grid-template-columns: 1fr;
     margin-top: 12px;
   }

@@ -25,7 +25,7 @@ export function LangSwitch() {
   return (
     <div className="language" role="group" aria-label="Language / Taal">
       {(['nl', 'en'] as const).map((l, idx) => (
-        <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <span key={l} className="language-item">
           {idx > 0 && <span aria-hidden="true">/</span>}
           {l === lang ? (
             <span className="selected" aria-current="true">

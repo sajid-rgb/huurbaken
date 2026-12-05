@@ -402,7 +402,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
         ) : (
           <>
             <div className="journey-progress" aria-hidden="true">
-              <span style={{ width: `${(step + 1) * 20}%` }} />
+              <span className={`progress-step-${step + 1}`} />
             </div>
 
             <div className="journey-content">
@@ -524,7 +524,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
                     <Err name="units" />
                   </label>
 
-                  <div className={values.occupancy === 'vacant' ? '' : 'two-fields'} style={{ marginTop: 10 }}>
+                  <div className={values.occupancy === 'vacant' ? 'value-fields' : 'two-fields value-fields'}>
                     <label className="field-label" htmlFor="j-estValue">
                       <span>
                         {j.estValue} <span className="opt">({j.optional})</span>
@@ -588,7 +588,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
                   </div>
                   <Err name="timeline" />
 
-                  <label className="field-label" htmlFor="j-message" style={{ marginTop: 28 }}>
+                  <label className="field-label field-message" htmlFor="j-message">
                     <span>
                       {j.message} <span className="opt">({j.optional})</span>
                     </span>

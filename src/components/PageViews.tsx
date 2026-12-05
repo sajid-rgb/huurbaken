@@ -148,7 +148,7 @@ function WhatWeBuyBody() {
       <section className="sub-sec">
         <div className="buy-grid">
           <div>
-            <ul className="buy-list" style={{ marginTop: 0 }}>
+            <ul className="buy-list buy-list-flush">
               {t.buyPage.items.map((it) => (
                 <li key={it.name}>
                   <div className="head">
@@ -226,7 +226,7 @@ function AboutBody() {
           ))}
         </div>
 
-        <div className="team-grid" style={{ marginTop: 64 }}>
+        <div className="team-grid team-grid-about">
           {t.about.team.map((m) => (
             <div className={`team-card ${m.tone}`} key={m.name}>
               <span aria-hidden="true">{m.initials}</span>
@@ -271,11 +271,11 @@ function FaqBody() {
       <section className="sub-sec">
         <div className="split">
           <div className="side-copy">
-            <p style={{ marginTop: 0 }}>{t.cta.call}</p>
-            <a href={`tel:${t.contact.phoneHref}`} className="h3" style={{ display: 'block', marginTop: 8 }}>
+            <p className="faq-contact-kicker">{t.cta.call}</p>
+            <a href={`tel:${t.contact.phoneHref}`} className="h3 faq-contact-phone">
               {t.contact.phone}
             </a>
-            <p style={{ marginTop: 8 }}>{t.contact.hours}</p>
+            <p className="faq-contact-hours">{t.contact.hours}</p>
           </div>
           <div>
             <div className="search-box">
@@ -324,7 +324,7 @@ function ThankYouBody() {
         </p>
         <h1>{fmt(t.thanks.title, { name: '' }).replace(/,\s*\./, '.')}</h1>
         <p className="big">{t.thanks.text}</p>
-        <h2 className="h3" style={{ marginTop: 56 }}>
+        <h2 className="h3 thanks-next-title">
           {t.thanks.nextTitle}
         </h2>
         <ol className="timeline">
