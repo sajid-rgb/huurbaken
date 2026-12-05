@@ -7,7 +7,7 @@ import { useForm, type FieldPath } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { fmt, useLang } from '../i18n';
 import { pathFor } from '../lib/routes';
-import { clearDraft, loadDraft, loadStep, readUtm, saveDraft, saveStep } from '../lib/draft';
+import { clearDraft, loadDraft, readUtm, saveDraft, saveStep } from '../lib/draft';
 import {
   CONTACT_TIMES,
   OCCUPANCY,
@@ -85,6 +85,26 @@ function computeIndicativeOffer(
   return `${formatEuro(low, lang)} – ${formatEuro(high, lang)}`;
 }
 
+const DEFAULT_FORM_VALUES: LeadFormInput = {
+  postcode: '',
+  houseNumber: '',
+  city: '',
+  propertyType: undefined as unknown as LeadFormInput['propertyType'],
+  occupancy: undefined as unknown as LeadFormInput['occupancy'],
+  units: '1',
+  estValue: '',
+  monthlyRent: '',
+  timeline: '',
+  message: '',
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  contactTime: 'any',
+  consent: false,
+  website: '',
+};
+
 function parseStepParam(raw: string | null): number | null {
   if (raw === null) return null;
   const parsed = Number.parseInt(raw, 10);
@@ -104,6 +124,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstOpen = useRef(true);
+  const wasOpenRef = useRef(false);
   const draftRestoredRef = useRef(false);
 
   const {
@@ -118,12 +139,7 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
     formState: { errors },
   } = useForm<LeadFormInput>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      units: '1',
-      contactTime: 'any',
-      timeline: '',
-      consent: false,
-    },
+    defaultValues: DEFAULT_FORM_VALUES,
     mode: 'onSubmit',
   });
 
@@ -148,19 +164,34 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
     };
   }, [open, onClose]);
 
+  const rawStepParam = searchParams.get('step');
+
   useEffect(() => {
-    const draft = loadDraft();
-    if (Object.keys(draft).length > 0) {
-      reset({
-        units: '1',
-        contactTime: 'any',
-        timeline: '',
-        consent: false,
-        ...draft,
-      });
+    if (!open) {
+      wasOpenRef.current = false;
+      return;
     }
-    draftRestoredRef.current = true;
-  }, [reset]);
+
+    const justOpened = !wasOpenRef.current;
+    wasOpenRef.current = true;
+    const urlStep = parseStepParam(rawStepParam) ?? 0;
+
+    if (justOpened) {
+      if (urlStep === 0) {
+        clearDraft();
+        setSubmitted(false);
+        setLeadRef(null);
+        setStatus('idle');
+        reset(DEFAULT_FORM_VALUES);
+      } else {
+        const draft = loadDraft();
+        if (Object.keys(draft).length > 0) {
+          reset({ ...DEFAULT_FORM_VALUES, ...draft });
+        }
+      }
+      draftRestoredRef.current = true;
+    }
+  }, [open, rawStepParam, reset]);
 
   useEffect(() => {
     const sub = watch((v, { name }) => {
@@ -172,13 +203,12 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
     return () => sub.unsubscribe();
   }, [watch, trigger, getFieldState]);
 
-  const rawStepParam = searchParams.get('step');
   useEffect(() => {
     if (!open || submitted) return;
     if (rawStepParam === null) {
-      const initial = loadStep();
-      setStep(initial);
-      router.replace(`${pathFor(lang, 'sell')}?step=${initial + 1}`, { scroll: false });
+      setStep(0);
+      saveStep(0);
+      router.replace(`${pathFor(lang, 'sell')}?step=1`, { scroll: false });
       return;
     }
     const parsed = Number.parseInt(rawStepParam, 10);
@@ -279,9 +309,11 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
   );
 
   function resetJourney(syncUrl = true) {
+    clearDraft();
     setSubmitted(false);
     setLeadRef(null);
-    reset({ units: '1', contactTime: 'any', timeline: '', consent: false });
+    setStatus('idle');
+    reset(DEFAULT_FORM_VALUES);
     if (syncUrl) {
       goToStep(0, true);
     } else {

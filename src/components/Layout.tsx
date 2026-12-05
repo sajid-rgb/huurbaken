@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { rememberLang, useLang, type Lang } from '../i18n';
 import { pathFor, type PageKey } from '../lib/routes';
-import { captureUtm, loadStep } from '../lib/draft';
+import { captureUtm, clearDraft } from '../lib/draft';
 import { Arrow, Logo, SectionLoader } from './Art';
 import { JourneyModal } from './JourneyModal';
 
@@ -153,13 +153,13 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [page]);
 
   function openJourney() {
+    clearDraft();
     if (page !== 'sell') {
       returnPathRef.current = pathname || pathFor(lang, 'home');
       setNavLoading(true);
     }
-    const initialStep = loadStep() + 1;
     setJourneyOpen(true);
-    router.push(`${pathFor(lang, 'sell')}?step=${initialStep}`, { scroll: false });
+    router.push(`${pathFor(lang, 'sell')}?step=1`, { scroll: false });
   }
 
   function closeJourney() {
