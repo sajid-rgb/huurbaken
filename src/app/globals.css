@@ -68,6 +68,90 @@ a {
   white-space: nowrap;
 }
 
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 300;
+  background: rgba(23, 56, 47, 0.12);
+  overflow: hidden;
+}
+
+.nav-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: var(--orange);
+  animation: hb-bar 1.05s ease-in-out infinite;
+}
+
+.hb-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hb-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(20, 43, 37, 0.18);
+  border-top-color: var(--forest);
+  animation: hb-spin 0.7s linear infinite;
+  flex: none;
+}
+
+.route-loader {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px 24px;
+}
+
+.section-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: rgba(23, 56, 47, 0.1);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.section-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: var(--orange);
+  animation: hb-bar 1.05s ease-in-out infinite;
+}
+
+@keyframes hb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hb-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
 .skip {
   position: absolute;
   left: 16px;
@@ -2279,10 +2363,16 @@ blockquote cite {
 }
 
 .admin-kpis {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   background: var(--sand);
   border: 1px solid rgba(20, 43, 37, 0.14);
+}
+
+.admin-kpis.is-loading > div:not(.section-bar) {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 
 .admin-kpis > div {
@@ -2383,8 +2473,22 @@ blockquote cite {
 }
 
 .admin-list-col {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+
+.admin-list-loading {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--sand);
+  border-bottom: 1px solid rgba(20, 43, 37, 0.14);
+}
+
+.admin-list-col.is-loading .admin-list {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 
 .admin-list {
@@ -2576,14 +2680,21 @@ blockquote cite {
   border-bottom: 1px solid rgba(20, 43, 37, 0.16);
 }
 
-.admin-status-bar > span {
+.admin-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.admin-status-head > span:not(.hb-loader) {
   display: block;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
   font-weight: 600;
-  margin-bottom: 10px;
 }
 
 .admin-status-pills {

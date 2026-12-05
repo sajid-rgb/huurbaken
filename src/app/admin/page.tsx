@@ -10,7 +10,7 @@ import {
   type LeadSummary,
   type ListLeadsResult,
 } from '@/lib/leadsData';
-import { Arrow, Logo } from '@/components/Art';
+import { Arrow, Logo, SectionLoader } from '@/components/Art';
 
 const TOKEN_KEY = 'hb-admin-token';
 
@@ -101,6 +101,7 @@ export default function AdminPage() {
   }, []);
 
   const [token, setToken] = useState<string>('');
+  const [authChecked, setAuthChecked] = useState(false);
   const [passInput, setPassInput] = useState('');
   const [authError, setAuthError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -193,11 +194,15 @@ export default function AdminPage() {
     try {
       const saved = sessionStorage.getItem(TOKEN_KEY);
       if (saved) {
-        void fetchLeads(saved, { q: '', status: 'all', occupancy: 'all', page: 1, pageSize: 10 });
+        void fetchLeads(saved, { q: '', status: 'all', occupancy: 'all', page: 1, pageSize: 10 }).finally(() =>
+          setAuthChecked(true),
+        );
+        return;
       }
     } catch {
       /* ignore */
     }
+    setAuthChecked(true);
   }, [fetchLeads]);
 
   useEffect(() => {
@@ -278,6 +283,21 @@ export default function AdminPage() {
   const selected = leads.find((l) => l.id === selectedId) ?? leads[0] ?? null;
   const startItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const endItem = Math.min(total, page * pageSize);
+
+  if (!authChecked) {
+    return (
+      <div className="admin-shell">
+        <header className="v2-nav">
+          <Link href="/nl" aria-label="Huurbaken home">
+            <Logo />
+          </Link>
+        </header>
+        <div className="route-loader">
+          <SectionLoader label="Loading dashboard…" />
+        </div>
+      </div>
+    );
+  }
 
   if (!token) {
     return (
@@ -370,7 +390,8 @@ export default function AdminPage() {
       </header>
 
       <main className="admin-main">
-        <section className="admin-kpis" aria-label="Pipeline summary">
+        <section className={`admin-kpis${loading ? ' is-loading' : ''}`} aria-label="Pipeline summary" aria-busy={loading}>
+          {loading && <div className="section-bar" aria-hidden="true" />}
           <div>
             <span>Total inquiries</span>
             <strong>{summary.total}</strong>
@@ -459,11 +480,19 @@ export default function AdminPage() {
         </section>
 
         <section className="admin-workspace">
-          <div className="admin-list-col">
+          <div className={`admin-list-col${loading ? ' is-loading' : ''}`} aria-busy={loading}>
+            {loading && (
+              <>
+                <div className="section-bar" aria-hidden="true" />
+                <div className="admin-list-loading">
+                  <SectionLoader label="Reloading leads…" />
+                </div>
+              </>
+            )}
             <div className="admin-list" aria-label="Submitted property leads">
               {leads.length === 0 ? (
                 <div className="admin-empty">
-                  {loading ? 'Loading inquiries…' : 'No property inquiries match the current filters.'}
+                  {loading ? <SectionLoader label="Loading inquiries…" /> : 'No property inquiries match the current filters.'}
                 </div>
               ) : (
                 leads.map((lead) => {
@@ -571,7 +600,10 @@ export default function AdminPage() {
                 </div>
 
                 <div className="admin-status-bar">
-                  <span>Pipeline stage</span>
+                  <div className="admin-status-head">
+                    <span>Pipeline stage</span>
+                    {savingId === selected.id && <SectionLoader label="Saving…" />}
+                  </div>
                   <div className="admin-status-pills">
                     {LEAD_STATUSES.map((st) => (
                       <button

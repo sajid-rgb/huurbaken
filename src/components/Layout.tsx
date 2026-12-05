@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { rememberLang, useLang, type Lang } from '../i18n';
 import { pathFor, type PageKey } from '../lib/routes';
 import { captureUtm, loadStep } from '../lib/draft';
-import { Arrow, Logo } from './Art';
+import { Arrow, Logo, SectionLoader } from './Art';
 import { JourneyModal } from './JourneyModal';
 
 interface JourneyCtx {
@@ -127,6 +127,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [journeyOpen, setJourneyOpen] = useState(page === 'sell');
+  const [navLoading, setNavLoading] = useState(false);
   const returnPathRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -137,8 +138,15 @@ export function Layout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setMenuOpen(false);
+    setNavLoading(false);
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!navLoading) return;
+    const t = setTimeout(() => setNavLoading(false), 6000);
+    return () => clearTimeout(t);
+  }, [navLoading]);
 
   useEffect(() => {
     setJourneyOpen(page === 'sell');
@@ -147,6 +155,7 @@ export function Layout({ children }: { children: ReactNode }) {
   function openJourney() {
     if (page !== 'sell') {
       returnPathRef.current = pathname || pathFor(lang, 'home');
+      setNavLoading(true);
     }
     const initialStep = loadStep() + 1;
     setJourneyOpen(true);
@@ -158,13 +167,27 @@ export function Layout({ children }: { children: ReactNode }) {
     if (page === 'sell') {
       const target = returnPathRef.current && returnPathRef.current !== pathname ? returnPathRef.current : pathFor(lang, 'home');
       returnPathRef.current = null;
+      setNavLoading(true);
       router.push(target);
+    }
+  }
+
+  function handleNavClick(e: React.MouseEvent<HTMLDivElement>) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const anchor = (e.target as HTMLElement | null)?.closest('a');
+    if (!anchor) return;
+    const href = anchor.getAttribute('href');
+    if (!href || !href.startsWith('/') || anchor.target === '_blank') return;
+    const nextPath = href.split('?')[0].split('#')[0];
+    if (nextPath && nextPath !== pathname) {
+      setNavLoading(true);
     }
   }
 
   return (
     <JourneyContext.Provider value={{ openJourney }}>
-      <div className="v2-site">
+      <div className="v2-site" onClick={handleNavClick}>
+        {navLoading && <div className="nav-progress" role="progressbar" aria-label="Loading page" />}
         <a href="#main" className="skip">
           {t.nav.skip}
         </a>
@@ -243,7 +266,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </footer>
 
         {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOffer={openJourney} />}
-        <Suspense fallback={null}>
+        <Suspense fallback={page === 'sell' ? <div className="route-loader"><SectionLoader /></div> : null}>
           <JourneyModal open={journeyOpen} onClose={closeJourney} />
         </Suspense>
       </div>

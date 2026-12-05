@@ -87,3 +87,12 @@ export function StepIcon({ index }: { index: number }) {
       return <Check />;
   }
 }
+
+export function SectionLoader({ label }: { label?: string }) {
+  return (
+    <span className="hb-loader" role="status" aria-live="polite">
+      <span className="hb-spinner" aria-hidden="true" />
+      {label && <span>{label}</span>}
+    </span>
+  );
+}
