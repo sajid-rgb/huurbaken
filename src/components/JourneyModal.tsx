@@ -16,6 +16,7 @@ import {
   type LeadFormInput,
 } from '../lib/leadSchema';
 import { Arrow, Check, Logo } from './Art';
+import { CustomSelect } from './CustomSelect';
 
 type FieldName = FieldPath<LeadFormInput>;
 
@@ -665,16 +666,18 @@ export function JourneyModal({ open, onClose }: { open: boolean; onClose: () => 
                     </label>
                   </div>
 
-                  <label className="field-label" htmlFor="j-contactTime">
-                    {j.contactTimeLabel}
-                    <select id="j-contactTime" {...register('contactTime')}>
-                      {CONTACT_TIMES.map((k) => (
-                        <option key={k} value={k}>
-                          {t.contactTime[k]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="field-group">
+                    <span id="j-contactTime-label" className="field-label-text">
+                      {j.contactTimeLabel}
+                    </span>
+                    <CustomSelect
+                      id="j-contactTime"
+                      labelledBy="j-contactTime-label"
+                      value={(values.contactTime as (typeof CONTACT_TIMES)[number]) || 'any'}
+                      options={CONTACT_TIMES.map((k) => ({ value: k, label: t.contactTime[k] }))}
+                      onChange={(next) => setValue('contactTime', next, { shouldDirty: true, shouldValidate: true })}
+                    />
+                  </div>
 
                   <div className="hp" aria-hidden="true">
                     <label htmlFor="j-website">Website</label>
