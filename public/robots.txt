@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /nl/bedankt
+Disallow: /en/thank-you
+Sitemap: https://huurbaken.example/sitemap.xml

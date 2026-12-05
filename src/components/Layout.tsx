@@ -1,0 +1,244 @@
+'use client';
+
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { rememberLang, useLang, type Lang } from '../i18n';
+import { pathFor, type PageKey } from '../lib/routes';
+import { captureUtm } from '../lib/draft';
+import { Arrow, Logo } from './Art';
+import { JourneyModal } from './JourneyModal';
+
+interface JourneyCtx {
+  openJourney: () => void;
+}
+
+const JourneyContext = createContext<JourneyCtx>({ openJourney: () => {} });
+
+export function useJourney() {
+  return useContext(JourneyContext);
+}
+
+export function LangSwitch() {
+  const { lang, page, t } = useLang();
+  const target = (l: Lang) => pathFor(l, page ?? 'home');
+  return (
+    <div className="language" role="group" aria-label="Language / Taal">
+      {(['nl', 'en'] as const).map((l, idx) => (
+        <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {idx > 0 && <span aria-hidden="true">/</span>}
+          {l === lang ? (
+            <span className="selected" aria-current="true">
+              {l.toUpperCase()}
+            </span>
+          ) : (
+            <Link
+              href={target(l)}
+              hrefLang={l}
+              lang={l}
+              aria-label={t.nav.switchTo}
+              onClick={() => rememberLang(l)}
+            >
+              {l.toUpperCase()}
+            </Link>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const NAV_ITEMS: { key: PageKey; labelKey: 'how' | 'buy' | 'about' | 'faq' }[] = [
+  { key: 'how', labelKey: 'how' },
+  { key: 'buy', labelKey: 'buy' },
+  { key: 'about', labelKey: 'about' },
+  { key: 'faq', labelKey: 'faq' },
+];
+
+function MobileMenu({ onClose, onOffer }: { onClose: () => void; onOffer: () => void }) {
+  const { lang, t } = useLang();
+  const pathname = usePathname();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ref.current?.querySelector<HTMLElement>('button')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu" ref={ref}>
+      <div className="mobile-drawer-top">
+        <Link href={pathFor(lang, 'home')} aria-label={t.nav.home} onClick={onClose}>
+          <Logo />
+        </Link>
+        <button type="button" className="mobile-drawer-close" onClick={onClose} aria-label={t.nav.close}>
+          ×
+        </button>
+      </div>
+      <nav aria-label="Mobile">
+        {NAV_ITEMS.map(({ key, labelKey }) => {
+          const href = pathFor(lang, key);
+          return (
+            <Link
+              key={key}
+              href={href}
+              onClick={onClose}
+              className={pathname === href ? 'active' : ''}
+            >
+              {t.nav[labelKey]}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mobile-drawer-foot">
+        <button
+          type="button"
+          className="primary-action cream"
+          onClick={() => {
+            onClose();
+            onOffer();
+          }}
+        >
+          {t.nav.offer}
+          <Arrow />
+        </button>
+        <div className="mobile-drawer-meta">
+          <a href={`tel:${t.contact.phoneHref}`}>{t.contact.phone}</a>
+          <LangSwitch />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Layout({ children }: { children: ReactNode }) {
+  const { lang, page, t } = useLang();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [journeyOpen, setJourneyOpen] = useState(page === 'sell');
+
+  useEffect(() => {
+    captureUtm();
+    rememberLang(lang);
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (page === 'sell') {
+      setJourneyOpen(true);
+    }
+  }, [page]);
+
+  function openJourney() {
+    setJourneyOpen(true);
+  }
+
+  function closeJourney() {
+    setJourneyOpen(false);
+    if (page === 'sell') {
+      router.push(pathFor(lang, 'home'));
+    }
+  }
+
+  return (
+    <JourneyContext.Provider value={{ openJourney }}>
+      <div className="v2-site">
+        <a href="#main" className="skip">
+          {t.nav.skip}
+        </a>
+
+        <header className="v2-nav">
+          <Link href={pathFor(lang, 'home')} aria-label={t.nav.home}>
+            <Logo />
+          </Link>
+
+          <nav className="v2-links" aria-label="Main">
+            {NAV_ITEMS.map(({ key, labelKey }) => {
+              const href = pathFor(lang, key);
+              return (
+                <Link key={key} href={href} className={pathname === href ? 'active' : ''}>
+                  {t.nav[labelKey]}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="nav-actions">
+            <LangSwitch />
+            <button type="button" className="small-cta" onClick={openJourney}>
+              {t.nav.offer}
+              <Arrow />
+            </button>
+            <button
+              type="button"
+              className="mobile-menu"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t.nav.menu}
+              aria-expanded={menuOpen}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+        </header>
+
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+
+        <footer className="v2-footer">
+          <div>
+            <Logo />
+            <p>{t.footer.text}</p>
+          </div>
+          <div>
+            <strong>{t.footer.company}</strong>
+            <Link href={pathFor(lang, 'how')}>{t.nav.how}</Link>
+            <Link href={pathFor(lang, 'buy')}>{t.nav.buy}</Link>
+            <Link href={pathFor(lang, 'about')}>{t.nav.about}</Link>
+            <Link href={pathFor(lang, 'faq')}>{t.nav.faq}</Link>
+          </div>
+          <div>
+            <strong>{t.footer.contact}</strong>
+            <a href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
+            <a href={`tel:${t.contact.phoneHref}`}>{t.contact.phone}</a>
+            <span>
+              {t.contact.addressLine1}
+              <br />
+              {t.contact.addressLine2}
+            </span>
+          </div>
+          <div>
+            <strong>{t.footer.legal}</strong>
+            <Link href={pathFor(lang, 'privacy')}>{t.footer.privacy}</Link>
+            <Link href={pathFor(lang, 'imprint')}>{t.footer.terms}</Link>
+            <Link href="/admin">Acquisitions Portal</Link>
+          </div>
+          <small>
+            <span>{t.footer.rights}</span>
+            <LangSwitch />
+          </small>
+        </footer>
+
+        {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOffer={openJourney} />}
+        <JourneyModal open={journeyOpen} onClose={closeJourney} />
+      </div>
+    </JourneyContext.Provider>
+  );
+}

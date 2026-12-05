@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none">
+  <path d="M32 0A32 32 0 0 1 64 32A32 32 0 0 1 32 64L14 64A14 14 0 0 1 0 50L0 32A32 32 0 0 1 32 0Z" fill="#dbe65d"/>
+  <path d="M20.5 19v26M43.5 19v26M20.5 33.5 32 25.5l11.5 8" stroke="#17382f" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="84" y="40" fill="#faf9f5" font-family="Manrope, 'DM Sans', system-ui, -apple-system, sans-serif" font-size="23" font-weight="700" letter-spacing="3.5">HUURBAKEN</text>
+</svg>
