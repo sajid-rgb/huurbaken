@@ -1370,6 +1370,19 @@ blockquote cite {
   outline: none;
 }
 
+.hb-select-boxed .hb-select-trigger {
+  border: 1px solid rgba(20, 43, 37, 0.22);
+  background: white;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 13.5px;
+}
+
+.hb-select-boxed .hb-select-trigger:focus-visible,
+.hb-select-boxed.open .hb-select-trigger {
+  border-color: var(--orange);
+}
+
 .hb-select-caret {
   width: 12px;
   height: 8px;
@@ -2582,30 +2595,7 @@ blockquote cite {
 
 .admin-occ-filter {
   flex: 0 0 auto;
-  min-width: 0;
-}
-
-.admin-occ-filter select {
-  appearance: none;
-  border: 1px solid rgba(20, 43, 37, 0.22);
-  border-radius: 0;
-  background-color: white;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23142b25' stroke-width='1.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding: 9px 34px 9px 12px;
-  min-height: 40px;
-  min-width: 0;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  font-size: 13.5px;
-  color: var(--ink);
-  cursor: pointer;
-  outline: none;
-}
-
-.admin-occ-filter select:focus {
-  border-color: var(--orange);
+  min-width: 170px;
 }
 
 .admin-workspace {
@@ -2658,25 +2648,18 @@ blockquote cite {
   gap: 10px;
 }
 
-.admin-page-info select {
-  appearance: none;
-  border: 1px solid rgba(20, 43, 37, 0.22);
-  border-radius: 0;
-  background-color: white;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23142b25' stroke-width='1.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  padding: 6px 30px 6px 10px;
-  min-height: 36px;
-  max-width: 100%;
-  font-size: 13.5px;
-  color: var(--ink);
-  cursor: pointer;
-  outline: none;
+.admin-page-info .hb-select {
+  width: auto;
+  min-width: 112px;
 }
 
-.admin-page-info select:focus {
-  border-color: var(--orange);
+.admin-page-info .hb-select-boxed .hb-select-trigger {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.admin-page-info .hb-select-menu {
+  min-width: 136px;
 }
 
 .admin-page-buttons {
@@ -3065,8 +3048,9 @@ blockquote cite {
     min-width: 0;
   }
   .admin-occ-filter,
-  .admin-occ-filter select {
+  .admin-occ-filter .hb-select {
     width: 100%;
+    min-width: 0;
   }
   .admin-pagination {
     flex-direction: column;
@@ -3294,22 +3278,13 @@ blockquote cite {
     gap: 12px;
   }
   .admin-occ-filter,
-  .admin-occ-filter select {
+  .admin-occ-filter .hb-select {
     width: 100%;
-    font-size: 16px;
+    min-width: 0;
   }
-  .admin-pagination {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .admin-page-info,
-  .admin-page-buttons {
-    justify-content: space-between;
-    width: 100%;
-  }
-  .admin-page-info select {
-    font-size: 16px;
+  .admin-occ-filter .hb-select-trigger,
+  .admin-page-info .hb-select-trigger {
+    font-size: 15px;
   }
   .admin-detail-grid {
     grid-template-columns: 1fr;

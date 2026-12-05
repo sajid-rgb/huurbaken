@@ -11,12 +11,16 @@ export interface SelectOption<T extends string> {
 export function CustomSelect<T extends string>({
   id,
   labelledBy,
+  ariaLabel,
+  variant = 'underline',
   value,
   options,
   onChange,
 }: {
   id: string;
   labelledBy?: string;
+  ariaLabel?: string;
+  variant?: 'underline' | 'boxed';
   value: T;
   options: SelectOption<T>[];
   onChange: (value: T) => void;
@@ -58,7 +62,7 @@ export function CustomSelect<T extends string>({
   function toggleOpen() {
     if (!open && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom - 96;
+      const spaceBelow = window.innerHeight - rect.bottom - 24;
       const spaceAbove = rect.top - 24;
       setOpenUp(spaceBelow < 220 && spaceAbove > spaceBelow);
       setActiveIndex(Math.max(0, options.findIndex((o) => o.value === value)));
@@ -103,7 +107,7 @@ export function CustomSelect<T extends string>({
   }
 
   return (
-    <div className={`hb-select${open ? ' open' : ''}`} ref={rootRef} onKeyDown={handleKeyDown}>
+    <div className={`hb-select hb-select-${variant}${open ? ' open' : ''}`} ref={rootRef} onKeyDown={handleKeyDown}>
       <button
         ref={triggerRef}
         type="button"
@@ -112,6 +116,7 @@ export function CustomSelect<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
+        aria-label={ariaLabel}
         aria-labelledby={labelledBy ? `${labelledBy} ${id}` : undefined}
         onClick={toggleOpen}
       >
@@ -126,6 +131,7 @@ export function CustomSelect<T extends string>({
           id={listId}
           role="listbox"
           className={`hb-select-menu${openUp ? ' up' : ''}`}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
         >
           {options.map((opt, idx) => {

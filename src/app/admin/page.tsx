@@ -11,6 +11,7 @@ import {
   type ListLeadsResult,
 } from '@/lib/leadsData';
 import { Arrow, Logo, SectionLoader } from '@/components/Art';
+import { CustomSelect } from '@/components/CustomSelect';
 
 const TOKEN_KEY = 'hb-admin-token';
 
@@ -460,22 +461,22 @@ export default function AdminPage() {
           </div>
 
           <div className="admin-occ-filter">
-            <label htmlFor="admin-occ" className="sr-only">
-              Occupancy filter
-            </label>
-            <select
+            <CustomSelect<'all' | LeadOccupancy>
               id="admin-occ"
+              ariaLabel="Occupancy filter"
+              variant="boxed"
               value={occupancyFilter}
-              onChange={(e) => {
-                setOccupancyFilter(e.target.value as 'all' | LeadOccupancy);
+              options={[
+                { value: 'all', label: 'All occupancy' },
+                { value: 'full', label: 'Fully rented' },
+                { value: 'partial', label: 'Partly rented' },
+                { value: 'vacant', label: 'Vacant' },
+              ]}
+              onChange={(next) => {
+                setOccupancyFilter(next);
                 setPage(1);
               }}
-            >
-              <option value="all">All occupancy</option>
-              <option value="full">Fully rented</option>
-              <option value="partial">Partly rented</option>
-              <option value="vacant">Vacant</option>
-            </select>
+            />
           </div>
         </section>
 
@@ -543,22 +544,22 @@ export default function AdminPage() {
                 <span>
                   {total === 0 ? '0 results' : `Showing ${startItem}–${endItem} of ${total}`}
                 </span>
-                <label htmlFor="admin-page-size" className="sr-only">
-                  Rows per page
-                </label>
-                <select
+                <CustomSelect
                   id="admin-page-size"
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value));
+                  ariaLabel="Rows per page"
+                  variant="boxed"
+                  value={String(pageSize)}
+                  options={[
+                    { value: '5', label: '5 / page' },
+                    { value: '10', label: '10 / page' },
+                    { value: '25', label: '25 / page' },
+                    { value: '50', label: '50 / page' },
+                  ]}
+                  onChange={(next) => {
+                    setPageSize(Number(next));
                     setPage(1);
                   }}
-                >
-                  <option value={5}>5 / page</option>
-                  <option value={10}>10 / page</option>
-                  <option value={25}>25 / page</option>
-                  <option value={50}>50 / page</option>
-                </select>
+                />
               </div>
               <div className="admin-page-buttons">
                 <button
