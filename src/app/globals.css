@@ -140,7 +140,7 @@ a {
 .v2-links {
   display: flex;
   gap: 34px;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 500;
 }
 
@@ -165,8 +165,8 @@ a {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #87918d;
-  font-size: 11px;
+  color: #6b7974;
+  font-size: 13px;
 }
 
 .language a,
@@ -196,7 +196,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   transition: background 0.15s ease, filter 0.15s ease;
 }
@@ -230,7 +230,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 16px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -354,8 +354,8 @@ a {
 .v2-eyebrow {
   margin: 0 0 28px;
   text-transform: uppercase;
-  letter-spacing: 0.17em;
-  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-size: 12px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -409,7 +409,7 @@ a {
   gap: 18px;
   border-bottom: 1px solid var(--ink);
   padding: 9px 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -419,8 +419,8 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #61716c;
-  font-size: 11px;
+  color: #50635d;
+  font-size: 13.5px;
 }
 
 .response-badge > span {
@@ -468,7 +468,7 @@ a {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 
@@ -488,8 +488,8 @@ a {
   z-index: 3;
   right: 0;
   top: 15%;
-  width: 104px;
-  height: 104px;
+  width: 124px;
+  height: 124px;
   display: grid;
   place-content: center;
   text-align: center;
@@ -500,14 +500,14 @@ a {
 
 .photo-stamp b {
   font-family: var(--serif);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 400;
   line-height: 1.05;
 }
 
 .photo-stamp span {
   text-transform: uppercase;
-  font-size: 8px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   line-height: 1.25;
 }
@@ -520,9 +520,9 @@ a {
   justify-content: space-around;
   align-items: center;
   text-transform: uppercase;
-  letter-spacing: 0.13em;
-  font-size: 9px;
-  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -533,7 +533,7 @@ a {
 }
 
 .ticker i {
-  font-size: 7px;
+  font-size: 9px;
   font-style: normal;
   color: var(--green);
 }
@@ -606,8 +606,8 @@ a {
 }
 
 .stats span {
-  color: #6b7974;
-  font-size: 10px;
+  color: #5c6d67;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -658,7 +658,7 @@ a {
 
 .process-list article > span {
   color: var(--lime);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .process-list h3 {
@@ -670,9 +670,9 @@ a {
 
 .process-list p {
   margin: 0;
-  color: #aebdb8;
-  max-width: 420px;
-  font-size: 13px;
+  color: #c1cfca;
+  max-width: 440px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -721,7 +721,7 @@ a {
   left: 24px;
   padding: 10px 14px;
   background: var(--paper);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 
@@ -753,7 +753,7 @@ a {
   display: flex;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: 15px;
   border-bottom: 1px solid rgba(20, 43, 37, 0.2);
 }
 
@@ -787,10 +787,10 @@ blockquote p {
 
 blockquote cite {
   font-style: normal;
-  font-size: 9px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: #65766f;
+  color: #50635d;
 }
 
 /* ---------- About / Team ---------- */
@@ -822,7 +822,7 @@ blockquote cite {
   margin-top: 20px;
   padding-top: 20px;
   border-top: 1px solid var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -870,9 +870,9 @@ blockquote cite {
 }
 
 .team-card small {
-  font-size: 9px;
+  font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 .tone-one {
@@ -921,12 +921,12 @@ blockquote cite {
   padding: 24px 0;
   color: var(--ink);
   cursor: pointer;
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 500;
 }
 
 .faq-list button > span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--orange);
   font-weight: 600;
 }
@@ -942,8 +942,8 @@ blockquote cite {
 .faq-list article > p {
   display: none;
   margin: -5px 35px 25px 45px;
-  color: #60716b;
-  font-size: 13.5px;
+  color: #50635d;
+  font-size: 15.5px;
   line-height: 1.7;
 }
 
@@ -992,7 +992,7 @@ blockquote cite {
 
 .bottom-cta-tel {
   margin-top: 16px;
-  font-size: 12px;
+  font-size: 14px;
   color: #ffe1d5;
 }
 
@@ -1016,9 +1016,9 @@ blockquote cite {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: #99aaa4;
-  font-size: 11.5px;
-  line-height: 1.55;
+  color: #b4c3be;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .v2-footer .hb-logo {
@@ -1033,9 +1033,9 @@ blockquote cite {
 
 .v2-footer strong {
   color: white;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   margin-bottom: 6px;
 }
 
@@ -1048,8 +1048,8 @@ blockquote cite {
   border-top: 1px solid rgba(255, 255, 255, 0.13);
   padding-top: 20px;
   margin-top: 40px;
-  color: #758982;
-  font-size: 9.5px;
+  color: #93a69f;
+  font-size: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1114,7 +1114,7 @@ blockquote cite {
   text-transform: uppercase;
   letter-spacing: 0.13em;
   color: var(--lime);
-  font-size: 9px;
+  font-size: 11.5px;
   margin: 0;
 }
 
@@ -1127,8 +1127,8 @@ blockquote cite {
 }
 
 .journey aside > div span {
-  color: #9eb1aa;
-  font-size: 11px;
+  color: #b4c5bf;
+  font-size: 13px;
 }
 
 .journey aside ol {
@@ -1142,8 +1142,8 @@ blockquote cite {
   align-items: center;
   gap: 13px;
   padding: 8px 0;
-  color: #728981;
-  font-size: 11.5px;
+  color: #94a9a2;
+  font-size: 13.5px;
 }
 
 .journey aside li i {
@@ -1155,7 +1155,7 @@ blockquote cite {
   place-items: center;
   border-radius: 50%;
   font-style: normal;
-  font-size: 9px;
+  font-size: 11.5px;
 }
 
 .journey aside li.current {
@@ -1179,9 +1179,9 @@ blockquote cite {
 
 .journey aside > small {
   margin-top: auto;
-  color: #789087;
-  font-size: 10px;
-  line-height: 1.8;
+  color: #9bb0a8;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 .journey form {
@@ -1212,7 +1212,7 @@ blockquote cite {
 
 .step-count {
   color: var(--orange);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 600;
 }
@@ -1232,8 +1232,8 @@ blockquote cite {
   flex-direction: column;
   gap: 8px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  font-size: 12px;
   font-weight: 600;
   margin-bottom: 22px;
 }
@@ -1305,8 +1305,8 @@ blockquote cite {
 .question-label {
   margin: 10px 0 13px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1328,7 +1328,7 @@ blockquote cite {
   padding: 10px 15px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   transition: border-color 0.15s, background 0.15s;
 }
@@ -1393,7 +1393,7 @@ blockquote cite {
   padding: 12px 14px;
   background: var(--sand);
   border-left: 2px solid var(--green);
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--ink);
   line-height: 1.5;
 }
@@ -1409,9 +1409,9 @@ blockquote cite {
 }
 
 .estimate-box > span {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   font-weight: 600;
   color: var(--green);
 }
@@ -1424,7 +1424,7 @@ blockquote cite {
 }
 
 .estimate-box > small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1435,7 +1435,7 @@ blockquote cite {
   padding: 8px 14px;
   background: var(--sand);
   border: 1px solid rgba(20, 43, 37, 0.18);
-  font-size: 12px;
+  font-size: 13.5px;
   margin-bottom: 18px;
 }
 
@@ -1471,9 +1471,9 @@ blockquote cite {
   align-self: flex-start;
   padding: 5px 10px;
   background: var(--paper);
-  font-size: 10px;
+  font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   font-weight: 600;
 }
 
@@ -1486,7 +1486,7 @@ blockquote cite {
 
 .case-card p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--ink);
   opacity: 0.85;
 }
@@ -1495,7 +1495,7 @@ blockquote cite {
   margin-top: 22px;
   padding-top: 14px;
   border-top: 1px solid rgba(20, 43, 37, 0.22);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -1505,7 +1505,7 @@ blockquote cite {
   align-items: flex-start;
   gap: 12px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.55;
   color: #50635d;
   cursor: pointer;
@@ -1526,8 +1526,8 @@ blockquote cite {
 }
 
 .privacy-note {
-  color: #77857f;
-  font-size: 10.5px;
+  color: #5c6d67;
+  font-size: 12.5px;
   line-height: 1.6;
   margin-top: 14px;
 }
@@ -1542,7 +1542,7 @@ blockquote cite {
   gap: 20px;
   padding: 16px 0;
   border-bottom: 1px solid #d0d5d1;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .summary span {
@@ -1571,7 +1571,7 @@ blockquote cite {
   padding: 6px 0;
   cursor: pointer;
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 
@@ -1601,14 +1601,14 @@ blockquote cite {
 }
 
 .journey-success > p:first-of-type {
-  letter-spacing: 0.15em;
-  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-size: 12px;
   margin-top: 35px;
   font-weight: 600;
 }
 
 .journey-success > p:last-of-type {
-  color: #61716b;
+  color: #50635d;
   line-height: 1.7;
   max-width: 480px;
   margin-bottom: 28px;
@@ -1616,7 +1616,7 @@ blockquote cite {
 
 .err {
   color: var(--error);
-  font-size: 11.5px;
+  font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
   font-weight: 500;
@@ -1628,7 +1628,7 @@ blockquote cite {
   background: #fdf3f2;
   color: #7a1a14;
   padding: 12px 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   margin-bottom: 18px;
 }
 
@@ -1729,7 +1729,7 @@ blockquote cite {
   padding: 14px 0 14px 34px;
   border-bottom: 1px solid rgba(20, 43, 37, 0.2);
   position: relative;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .checklist li::before {
@@ -1743,7 +1743,7 @@ blockquote cite {
   background: var(--paper);
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--forest);
 }
 
@@ -1795,16 +1795,16 @@ blockquote cite {
 .compare table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14.5px;
+  font-size: 15.5px;
 }
 
 .compare th {
   text-align: left;
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8ea59d;
+  color: #9bb0a8;
   padding: 0 0 16px;
 }
 
@@ -1869,7 +1869,7 @@ blockquote cite {
 
 .buy-list small {
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--orange);
@@ -1878,7 +1878,7 @@ blockquote cite {
 
 .buy-list p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   margin: 8px 0 0;
   max-width: 480px;
 }
@@ -1919,7 +1919,7 @@ blockquote cite {
 .cities li {
   border: 1px solid rgba(20, 43, 37, 0.24);
   padding: 7px 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   background: var(--paper);
 }
 
@@ -1948,7 +1948,7 @@ blockquote cite {
 
 .values p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.65;
   margin: 0;
 }
@@ -2028,7 +2028,7 @@ blockquote cite {
 
 .prose .upd {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13.5px;
   margin-bottom: 30px;
 }
 
@@ -2243,14 +2243,14 @@ blockquote cite {
   padding: 4px 10px;
   background: rgba(255, 255, 255, 0.12);
   color: var(--lime);
-  font-size: 10px;
+  font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   font-weight: 600;
 }
 
 .admin-source {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mint);
 }
 
@@ -2298,9 +2298,9 @@ blockquote cite {
 }
 
 .admin-kpis span {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--muted);
   font-weight: 600;
 }
@@ -2313,8 +2313,8 @@ blockquote cite {
 }
 
 .admin-kpis small {
-  font-size: 11px;
-  color: #65766f;
+  font-size: 13px;
+  color: #50635d;
 }
 
 .admin-controls {
@@ -2335,7 +2335,7 @@ blockquote cite {
   border: 1px solid rgba(20, 43, 37, 0.22);
   background: white;
   padding: 10px 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink);
   outline: none;
 }
@@ -2355,7 +2355,7 @@ blockquote cite {
   background: white;
   color: var(--ink);
   padding: 8px 12px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -2370,7 +2370,7 @@ blockquote cite {
   border: 1px solid rgba(20, 43, 37, 0.22);
   background: white;
   padding: 9px 12px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--ink);
 }
 
@@ -2400,7 +2400,7 @@ blockquote cite {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: 13.5px;
   color: #50635d;
 }
 
@@ -2414,7 +2414,7 @@ blockquote cite {
   border: 1px solid rgba(20, 43, 37, 0.22);
   background: white;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--ink);
 }
 
@@ -2429,7 +2429,7 @@ blockquote cite {
   background: white;
   color: var(--ink);
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -2478,7 +2478,7 @@ blockquote cite {
 
 .admin-ref {
   font-family: var(--brand);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--muted);
   font-weight: 600;
@@ -2489,11 +2489,11 @@ blockquote cite {
 
 .prio-tag {
   font-style: normal;
-  padding: 2px 6px;
+  padding: 2px 7px;
   background: var(--orange);
   color: white;
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
 }
 
 .admin-row-main strong {
@@ -2503,20 +2503,20 @@ blockquote cite {
 }
 
 .admin-row-main span {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .admin-row-meta {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #50635d;
 }
 
 .status-badge {
   padding: 4px 9px;
-  font-size: 10px;
+  font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   font-weight: 600;
 }
 
@@ -2567,7 +2567,7 @@ blockquote cite {
 }
 
 .admin-detail-head small {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -2578,9 +2578,9 @@ blockquote cite {
 
 .admin-status-bar > span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--muted);
   font-weight: 600;
   margin-bottom: 10px;
@@ -2597,7 +2597,7 @@ blockquote cite {
   background: var(--paper);
   color: var(--ink);
   padding: 7px 11px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -2622,14 +2622,14 @@ blockquote cite {
 }
 
 .admin-detail-grid span {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
 }
 
 .admin-detail-grid strong {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -2646,7 +2646,7 @@ blockquote cite {
 
 .admin-note-box span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -2655,7 +2655,7 @@ blockquote cite {
 
 .admin-note-box p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.6;
 }
 
